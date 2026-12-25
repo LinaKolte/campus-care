@@ -1,161 +1,309 @@
-# CampusCare
+# CampusCare AI
 
-CampusCare is a college complaint and issue-tracking portal. Students and
-faculty can report campus problems, follow their progress, and receive updates.
-College administrators manage assignments, status changes, accounts, and
-service-level analytics.
+> An AI-assisted campus complaint and issue-management system for students,
+> faculty, staff, and administrators.
 
-## Features
+Repository: [LinaKolte/campus-care](https://github.com/LinaKolte/campus-care)
 
-- Student and Faculty registration and sign-in; Admin has a separate sign-in.
-  Staff accounts are managed by Admin and are not publicly registered.
-- Complaint submission with validation, optional attachments, ticket IDs, and
-  a saved status timeline.
-- Admin assignment and status workflow: Submitted, Assigned, In Progress,
-  Resolved, and Closed. Submitters can cancel a new complaint or reopen a
-  resolved one.
-- In-app notifications for status updates and post-resolution feedback.
-- Admin user management and complaint analytics.
-- Authenticated campus assistant with per-user saved conversation history.
+## 1. Project name and description
 
-Complaint submissions are stored directly; they do not depend on an AI
-analysis step. The optional assistant can use Gemini when configured.
+**CampusCare AI** is a MERN-style campus service portal that helps users report
+maintenance and facility problems, track complaint status, receive updates,
+and communicate feedback after resolution.
 
-## Technology
+The application supports role-based workflows:
 
-- MongoDB with Mongoose
-- Node.js and Express
-- React 18, React Router, and Vite
-- Socket.IO for authenticated live updates
-- JWT authentication, bcrypt password hashing, Zod validation, Multer uploads,
-  Helmet, CORS, and Express rate limiting
-- Optional Gemini integration for the campus assistant
+- **Student / Faculty:** register, submit complaints, add attachments, track
+  progress, view notifications, give feedback, reopen resolved complaints,
+  and use the campus assistant.
+- **Staff:** receive assigned work and update complaints assigned to them.
+- **Administrator:** manage accounts and complaint assignments, update status,
+  review analytics, and oversee the complete complaint lifecycle.
 
-## Architecture
+Complaint submission does not depend on the AI service. Gemini is optional and
+is used for complaint analysis and conversational assistance; rule-based
+fallback behavior keeps core workflows available when AI configuration or
+network access is unavailable.
+
+## 2. Features and functionality
+
+- Role-based authentication for students, faculty, staff, and administrators
+- Registration for students and faculty, with admin-created staff accounts
+- Complaint submission with category, place, department, priority, description,
+  and up to five attachments
+- Ticket IDs in the `CC-<number>` format
+- Complaint lifecycle:
+  `Submitted -> Assigned -> In Progress -> Resolved -> Closed`
+- Rejection and reopening of eligible resolved complaints
+- Complaint assignment and department routing
+- Optional AI classification of category, department, priority, and summary
+- Duplicate-complaint similarity detection
+- Authenticated campus assistant with saved conversation history
+- In-app notifications for complaint activity
+- User account activation/deactivation and role/department management
+- Complaint filtering, status history, feedback, and analytics
+- Authenticated real-time updates through Socket.IO
+- Secure file uploads and attachment downloads
+
+## 3. Technologies used
+
+### Frontend
+
+- React 18
+- React Router
+- Vite
+- Recharts
+- Lucide React
+- Socket.IO Client
+
+### Backend
+
+- Node.js
+- Express
+- MongoDB and Mongoose
+- JWT authentication
+- bcrypt password hashing
+- Zod validation
+- Multer file uploads
+- Socket.IO
+- Helmet and CORS
+- Express Rate Limit
+
+### AI
+
+- Google Gemini
+- LangChain
+- LangGraph
+
+## 4. Application architecture
 
 ```text
-React/Vite client
-    | REST API (/api) + authenticated Socket.IO
-    v
-Express/Node server
-    | Mongoose
-    v
-MongoDB
+Browser
+  |
+  | React UI
+  v
+Vite / React client
+  |
+  | REST API (/api) and authenticated Socket.IO
+  v
+Express / Node.js server
+  |
+  +--> Mongoose --> MongoDB
+  |
+  +--> Multer --> server/uploads
+  |
+  +--> LangGraph / LangChain --> Gemini (optional)
 ```
 
-The client is in `client/`. The Express application, API routes, controllers,
-validation, and services are in `server/src/`. Mongoose schemas are in
-`server/src/models.js`. Uploaded files are stored under `server/uploads` on
-the server filesystem; MongoDB stores their paths. In development, Vite proxies
-API and upload requests to the server.
+### Directory structure
 
-## Requirements
+```text
+campus-care/
+|-- client/
+|   |-- src/
+|   |   |-- App.jsx
+|   |   |-- api.js
+|   |   |-- main.jsx
+|   |   `-- style.css
+|   `-- package.json
+`-- server/
+    |-- src/
+    |   |-- controllers/
+    |   |-- routes/
+    |   |-- middleware/
+    |   |-- services/
+    |   |-- validators/
+    |   |-- config/
+    |   |-- models.js
+    |   `-- app.js
+    |-- uploads/
+    `-- package.json
+```
+
+## 5. Setup and installation instructions
+
+### Requirements
 
 - Node.js 20.19 or newer
-- MongoDB running locally or a MongoDB Atlas connection string
+- npm
+- MongoDB Community Server or MongoDB Atlas
+- A Gemini API key only if AI features are required
 
-## Setup and run
+### 1. Clone the repository
 
-In `server/`, copy `.env.example` to `.env`. Configure `MONGO_URI`, a strong
-`JWT_SECRET`, and the administrator email/password (`ADMIN_EMAIL` and
-`ADMIN_PASSWORD`). `GEMINI_API_KEY` is optional. Set `CLIENT_ORIGIN` to the
-frontend origin; the default is `http://localhost:5173`.
+```powershell
+git clone https://github.com/LinaKolte/campus-care.git
+cd campus-care
+```
 
-Environment files contain local credentials and are excluded by `.gitignore`.
-The checked-in `.env.example` files contain placeholders; never put real
-credentials in source files or commit a `.env` file.
-
-Start the backend in one terminal:
+### 2. Configure the backend
 
 ```powershell
 cd server
+copy .env.example .env
 npm install
+```
+
+Edit `server/.env`:
+
+| Variable | Purpose | Local example |
+|---|---|---|
+| `PORT` | Backend port | `5000` |
+| `MONGO_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/campuscare` |
+| `JWT_SECRET` | Secret used to sign login tokens | A strong, randomly generated value |
+| `GEMINI_API_KEY` | Optional Gemini API key | Your Gemini API key |
+| `GEMINI_MODEL` | Gemini model name | `gemini-flash-latest` |
+| `ADMIN_EMAIL` | Initial administrator login | `admin@campus.local` |
+| `ADMIN_PASSWORD` | Initial/seed administrator password | A strong password |
+| `CLIENT_ORIGIN` | Allowed frontend origin | `http://localhost:5173` |
+
+Keep real secrets in `.env`. Never commit `.env`, API keys, or passwords.
+
+### 3. Configure the frontend
+
+```powershell
+cd ..\client
+copy .env.example .env
+npm install
+```
+
+For local development, `VITE_API_URL` can be left empty in `.env` so Vite uses
+its `/api` proxy. For a separate deployment, set:
+
+```text
+VITE_API_URL=https://your-backend.example.com
+```
+
+Set `CLIENT_ORIGIN` on the backend to the exact frontend origin, or use a
+comma-separated origin allowlist.
+
+## 6. Instructions to run the application
+
+Open two terminals.
+
+### Terminal 1: backend
+
+```powershell
+cd server
 npm run seed
 npm run dev
 ```
 
-Start the frontend in another terminal:
+The backend is available at `http://localhost:5000`. Its health endpoint is:
+`http://localhost:5000/api/health`.
+
+`npm run seed` creates the configured administrator and demo accounts. It
+updates demo passwords to `ADMIN_PASSWORD` and inserts sample complaints only
+when they do not already exist.
+
+### Terminal 2: frontend
 
 ```powershell
 cd client
-npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The seed command sets demo account passwords to
-the configured `ADMIN_PASSWORD`; running it again resets those demo passwords.
-Sample complaints are inserted only if they do not already exist.
+Open `http://localhost:5173`.
 
-For separate frontend/backend deployments, set `VITE_API_URL` in the client
-environment to the backend origin and set `CLIENT_ORIGIN` in the server
-environment to the frontend origin. In production, configure `CLIENT_ORIGIN`
-with the exact frontend origin (or a comma-separated allowlist).
+### Demo workflow
 
-## Short demo walkthrough
+1. Register as a Student or Faculty member.
+2. Submit a complaint and optionally attach files.
+3. Open its ticket to view status and timeline updates.
+4. Sign in through the separate Administrator entry.
+5. Assign the complaint and move it through the status workflow.
+6. Return as the submitter to view notifications and submit feedback.
 
-1. Register or sign in as a Student or Faculty member.
-2. Submit a campus complaint and, optionally, attach a file; confirm its ticket
-   appears in the submitter's complaint list and history.
-3. Sign in through the separate Administrator entry, assign the complaint, and
-   advance its status.
-4. Return to the submitter view to see the timeline and notification; after
-   resolution, submit feedback or reopen the issue if it persists.
+### Production-style checks
 
-The app runs locally using the setup above; no public hosted demo is configured.
+```powershell
+cd server
+npm test
 
-## Tests and build
+cd ..\client
+npm run build
+```
 
-Run the backend test suite:
+The server also supports a normal production start:
+
+```powershell
+cd server
+npm start
+```
+
+## 7. Screenshots or a short demonstration
+
+The application can be demonstrated with the following screenshots or GIF:
+
+<!--
+Add project screenshots after running the application:
+![Landing page](./docs/screenshots/landing.png)
+![Student dashboard](./docs/screenshots/student-dashboard.png)
+![Complaint submission](./docs/screenshots/complaint-form.png)
+![Administrator analytics](./docs/screenshots/admin-analytics.png)
+-->
+
+> Screenshots have not been added to this repository yet. A short demo can be
+> recorded by following the demo workflow in section 6.
+
+## 8. AI development experience
+
+I used **Code0** as an AI-assisted development companion in VS Code. It was most
+valuable during feature brainstorming, implementation planning, debugging,
+test-oriented reasoning, and documentation. AI suggestions were treated as
+drafts, not as verified changes. I checked the implementation, ran the backend
+tests, and built the frontend before accepting work.
+
+Code0 helped accelerate development, but the final project decisions and
+repository verification remained under direct developer control. Where a
+Code0-generated command or suggestion was not aligned with the local project
+structure, I corrected the issue and verified the result locally.
+
+## 9. Specific Code0-assisted development tasks
+
+1. **Feature planning:** Used Code0 to brainstorm the complaint lifecycle,
+   role-specific permissions, notifications, feedback, analytics, and
+   administrator workflows.
+2. **Architecture and implementation guidance:** Used Code0 to organize the
+   React/Vite frontend, Express API, MongoDB models, authentication middleware,
+   and role-based routes.
+3. **Gemini integration:** Used Code0 to plan complaint classification,
+   duplicate detection, timeout handling, prompt isolation, and rule-based
+   fallback behavior when Gemini is unavailable.
+4. **Bug investigation and verification:** Used Code0 to reason about
+   validation, status transitions, file upload cleanup, CORS configuration,
+   real-time updates, and test failures.
+5. **README and setup documentation:** Used Code0 to structure setup,
+   environment configuration, run commands, architecture, and demonstration
+   instructions for this repository.
+
+## Tests
+
+The backend test suite covers role validation, complaint status transitions,
+upload validation and cleanup, origin policy, error handling, and AI fallback
+behavior.
 
 ```powershell
 cd server
 npm test
 ```
 
-Build the frontend:
+For final manual verification, test:
 
-```powershell
-cd client
-npm run build
-```
-
-The backend tests cover role validation, complaint transitions, upload
-validation/cleanup, origin policy, error handling, and AI-workflow fallback
-behavior. Manually verify the main role, complaint, status, notification,
-feedback, and admin workflows against a non-production database.
-
-## Feedback on Code0 (VS Code Extension)
-
-Code0 provided a useful experience during CampusCare development, particularly
-for feature brainstorming, development planning, and identifying potential
-improvements.
-
-1. **Feature planning:** Code0 suggested status notifications, post-resolution
-   feedback, admin analytics, and overdue escalation. These ideas helped
-   identify opportunities to improve CampusCare. Notifications, feedback, and
-   analytics are implemented; overdue escalation remains a future enhancement.
-2. **Development assistance:** I explored Code0's start-and-verify
-   functionality. Its initial command encountered a working-directory issue;
-   I independently resolved it by running the commands from the correct
-   `server/` and `client/` directories.
-3. **Repository integration:** The repository graph was not connected to this
-   local checkout, limiting direct source-code analysis. I continued validating
-   the project independently with local tests and production builds.
-4. **Reliability and verification:** I treated AI-generated suggestions as
-   recommendations rather than verified changes. I independently checked
-   application behavior, backend tests, and the production build. No
-   AI-generated source changes were merged without verification.
-
-**Overall experience:** Code0 was helpful as a development-planning and
-brainstorming assistant. Its feature suggestions provided useful direction for
-improving the project. Better repository integration and smoother startup
-verification would make the extension even more effective. I see good
-potential in Code0 as a supporting tool for developers.
+- Student/faculty registration and login
+- Administrator login
+- Complaint creation and attachment upload
+- Assignment and status changes
+- Notifications and real-time updates
+- Feedback, reopening, and rejection flows
+- Staff account management
+- Gemini and non-Gemini modes
 
 ## Limitations
 
-- Uploads are stored on the server filesystem; cloud object storage and
-  automated backups are not configured.
-- The campus assistant's Gemini-backed responses require a valid API key.
-  Complaint submission and tracking work without it.
-- The project has no hosted production deployment or public demo environment.
+- Uploaded files are stored in `server/uploads`; cloud object storage is not
+  configured.
+- Gemini features require a valid API key and network access.
+- The repository does not include a hosted production deployment.
+- MongoDB and application services must be running for the full application to
+  work.
