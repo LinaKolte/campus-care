@@ -245,6 +245,10 @@ npm start
 
 ![CampusCare AI student dashboard](./docs/screenshots/student-dashboard.png)
 
+### Admin analytics
+
+![CampusCare AI admin analytics](./docs/screenshots/admin-analytics.png)
+
 ### Complaint submission
 
 ![CampusCare AI complaint submission form](./docs/screenshots/complaint-form.png)
