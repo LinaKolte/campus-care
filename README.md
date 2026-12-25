@@ -239,7 +239,7 @@ npm start
 
 ### Login
 
-![CampusCare AI login page](./docs/screenshots/login.png)
+![CampusCare AI login page](./docs/screenshots/login-page.png)
 
 ### Student dashboard
 
