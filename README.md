@@ -233,18 +233,21 @@ npm start
 
 ## 7. Screenshots or a short demonstration
 
-The application can be demonstrated with the following screenshots or GIF:
+### Landing page
 
-<!--
-Add project screenshots after running the application:
-![Landing page](./docs/screenshots/landing.png)
-![Student dashboard](./docs/screenshots/student-dashboard.png)
-![Complaint submission](./docs/screenshots/complaint-form.png)
-![Administrator analytics](./docs/screenshots/admin-analytics.png)
--->
+![CampusCare AI landing page](./docs/screenshots/landing.png)
 
-> Screenshots have not been added to this repository yet. A short demo can be
-> recorded by following the demo workflow in section 6.
+### Login
+
+![CampusCare AI login page](./docs/screenshots/login.png)
+
+### Student dashboard
+
+![CampusCare AI student dashboard](./docs/screenshots/student-dashboard.png)
+
+### Complaint submission
+
+![CampusCare AI complaint submission form](./docs/screenshots/complaint-form.png)
 
 ## 8. AI development experience
 
